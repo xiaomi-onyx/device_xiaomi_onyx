@@ -15,6 +15,7 @@ import android.util.Log
 import android.view.Display
 import android.view.Display.HdrCapabilities
 import com.xiaomi.settings.display.RefreshRateService
+import com.xiaomi.settings.touchsampling.TouchSamplingUtils
 
 /** Everything begins at boot. */
 class BootCompletedReceiver : BroadcastReceiver() {
@@ -38,6 +39,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
     private fun onLockedBootCompleted(context: Context) {
         // Display
         context.startServiceAsUser(Intent(context, RefreshRateService::class.java), UserHandle.CURRENT)
+
+        // High Touch polling rate
+        TouchSamplingUtils.restoreSamplingValue(context)
 
         // Override HDR types to enable Dolby Vision
         val displayManager = context.getSystemService(DisplayManager::class.java)

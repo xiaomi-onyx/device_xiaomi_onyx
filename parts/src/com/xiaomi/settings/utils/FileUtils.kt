@@ -26,10 +26,11 @@ object FileUtils {
         }
     }
 
+    fun readOneLine(path: String): String? = readLine(path)
+
     fun readLineInt(path: String): Int {
-        val line = readLine(path)
-        if (line == null) {
-            Log.e(TAG, "readLineInt: line is null for $path")
+        val line = readLine(path) ?: run {
+            Log.e(TAG, "readLineInt: Null line for $path")
             return 0
         }
 
@@ -41,15 +42,49 @@ object FileUtils {
         }
     }
 
-    fun writeLine(path: String, value: String) {
-        try {
+    fun writeLine(path: String, value: String): Boolean {
+        return try {
             File(path).writeText(value)
+            true
         } catch (e: IOException) {
             Log.e(TAG, "writeLine: Could not write '$value' to $path", e)
+            false
         } catch (e: Exception) {
             Log.e(TAG, "writeLine: Unexpected error writing to $path", e)
+            false
         }
     }
 
-    fun writeLine(path: String, value: Int) = writeLine(path, value.toString())
+    fun writeLine(path: String, value: Int): Boolean =
+        writeLine(path, value.toString())
+
+    fun fileExists(path: String): Boolean =
+        File(path).exists()
+
+    fun isFileReadable(path: String): Boolean =
+        File(path).let { it.exists() && it.canRead() }
+
+    fun isFileWritable(path: String): Boolean =
+        File(path).let { it.exists() && it.canWrite() }
+
+    fun delete(path: String): Boolean {
+        return try {
+            File(path).delete()
+        } catch (e: SecurityException) {
+            Log.e(TAG, "delete: SecurityException deleting $path", e)
+            false
+        }
+    }
+
+    fun rename(src: String, dst: String): Boolean {
+        return try {
+            File(src).renameTo(File(dst))
+        } catch (e: SecurityException) {
+            Log.e(TAG, "rename: SecurityException renaming $src → $dst", e)
+            false
+        } catch (e: Exception) {
+            Log.e(TAG, "rename: Unexpected error renaming $src → $dst", e)
+            false
+        }
+    }
 }
