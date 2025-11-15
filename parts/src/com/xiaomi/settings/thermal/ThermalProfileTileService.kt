@@ -8,6 +8,7 @@ package com.xiaomi.settings.thermal
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.graphics.drawable.Icon
 
 import com.xiaomi.settings.R
 import com.xiaomi.settings.utils.FileUtils
@@ -26,6 +27,13 @@ class ThermalProfileTileService : TileService() {
         tile.subtitle = if (profile == THEMRAL_PROFILE_DEFAULT) getString(R.string.thermalprofile_default)
                         else if (profile == THEMRAL_PROFILE_MGAME) getString(R.string.thermalprofile_game)
                         else getString(R.string.thermalprofile_unknown)
+
+        if (profile == THEMRAL_PROFILE_MGAME) {
+            tile.icon = Icon.createWithResource(this, R.drawable.ic_thermal_game)
+        } else {
+            tile.icon = Icon.createWithResource(this, R.drawable.ic_thermal_default)
+        }
+
         tile.state = Tile.STATE_ACTIVE
         tile.updateTile()
     }
